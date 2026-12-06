@@ -52,7 +52,7 @@ export async function forwardJsonRpc(
   const headers = {
     Accept: 'application/json, text/event-stream',
     'Content-Type': 'application/json',
-    'User-Agent': 'getrestaurantleads-mcp-bridge/1.0.0',
+    'User-Agent': 'getrestaurantleads-mcp-bridge/1.0.1',
   };
   if (sessionId) {
     headers['Mcp-Session-Id'] = sessionId;
