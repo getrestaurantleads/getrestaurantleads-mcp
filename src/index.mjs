@@ -65,7 +65,9 @@ export async function forwardJsonRpc(
   {
     endpoint = resolveEndpoint(),
     sessionId = '',
+    protocolVersion = '',
     onSessionId,
+    onProtocolVersion,
     fetchImpl = fetch,
     timeoutMs = REQUEST_TIMEOUT_MS,
   } = {}
@@ -73,10 +75,13 @@ export async function forwardJsonRpc(
   const headers = {
     Accept: 'application/json, text/event-stream',
     'Content-Type': 'application/json',
-    'User-Agent': 'getrestaurantleads-mcp-bridge/1.0.1',
+    'User-Agent': 'getrestaurantleads-mcp-bridge/1.0.2',
   };
   if (sessionId) {
     headers['Mcp-Session-Id'] = sessionId;
+  }
+  if (protocolVersion) {
+    headers['MCP-Protocol-Version'] = protocolVersion;
   }
 
   const controller = new AbortController();
@@ -110,6 +115,18 @@ export async function forwardJsonRpc(
     if (payloads.length === 0) {
       throw new Error(res.ok ? 'MCP endpoint returned no JSON-RPC payload' : `MCP endpoint HTTP ${res.status}`);
     }
+    if (res.ok && onProtocolVersion) {
+      const request = JSON.parse(rawLine);
+      if (request?.method === 'initialize') {
+        const reply = payloads.map((payload) => JSON.parse(payload))
+          .find((message) => message.id === request.id && message.result);
+        if (reply) {
+          const version = reply.result.protocolVersion || res.headers.get('mcp-protocol-version')
+            || request.params?.protocolVersion;
+          if (typeof version === 'string' && version) onProtocolVersion(version);
+        }
+      }
+    }
     return payloads;
   } finally {
     clearTimeout(timer);
@@ -123,6 +140,7 @@ export async function runStdioBridge({
   fetchImpl = fetch,
 } = {}) {
   let sessionId = '';
+  let negotiatedProtocolVersion = '';
   const rl = readline.createInterface({
     input,
     crlfDelay: Infinity,
@@ -155,9 +173,13 @@ export async function runStdioBridge({
       const payloads = await forwardJsonRpc(trimmed, {
         endpoint,
         sessionId,
+        protocolVersion: negotiatedProtocolVersion,
         fetchImpl,
         onSessionId: (next) => {
           sessionId = next;
+        },
+        onProtocolVersion: (next) => {
+          negotiatedProtocolVersion = next;
         },
       });
       for (const payload of payloads) {

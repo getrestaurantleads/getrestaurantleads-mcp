@@ -1,6 +1,6 @@
 {
   "name": "getrestaurantleads",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "endpoint": "https://getrestaurantleads.com/api/mcp",
   "transport": "streamable-http",
   "auth": "anonymous_read_only",
@@ -41,7 +41,7 @@
       "name": "search_restaurant_leads",
       "auth": "anonymous",
       "readOnly": true,
-      "description": "Search masked public previews of US pre-opening restaurant, bar, and cafe leads across 22 US jurisdictions.",
+      "description": "Search masked public previews of US pre-opening restaurant, bar, and cafe leads across 22 US jurisdictions (21 states + DC).",
       "parameters": {
         "state": "Optional 2-letter US state/DC code (TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ)",
         "venue_type": "Optional enum: full_service | limited_service | bar | cafe_bakery | food_other",
@@ -62,7 +62,7 @@
       "name": "get_national_openings_stats",
       "auth": "anonymous",
       "readOnly": true,
-      "description": "Return live 22-state aggregate filing totals, pre-opening signal counts, venue category mix, and filing signal shares.",
+      "description": "Return live 22-jurisdiction aggregate filing totals, pre-opening signal counts, venue category mix, and filing signal shares.",
       "parameters": {}
     },
     {

@@ -232,6 +232,47 @@ async function runBridgeWithResponse(response) {
   return stdout;
 }
 
+test('stdio bridge forwards the negotiated 2025-03-26 version for JSON-RPC batches', async () => {
+  const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } };
+  const batch = [{ jsonrpc: '2.0', id: 2, method: 'ping' }, { jsonrpc: '2.0', id: 3, method: 'tools/list' }];
+  const versions = [];
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const message = JSON.parse(body);
+    const version = req.headers['mcp-protocol-version'];
+    versions.push(version);
+    if (Array.isArray(message) && version !== '2025-03-26') {
+      res.writeHead(400).end();
+      return;
+    }
+    const reply = Array.isArray(message)
+      ? message.map(({ id }) => ({ jsonrpc: '2.0', id, result: {} }))
+      : { jsonrpc: '2.0', id: message.id, result: { protocolVersion: '2025-03-26' } };
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(reply));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  let stdout = '';
+  try {
+    await runStdioBridge({
+      input: Readable.from([initialize, batch].map((message) => JSON.stringify(message) + '\n')),
+      output: new Writable({
+        write(chunk, _encoding, callback) {
+          stdout += chunk.toString();
+          callback();
+        },
+      }),
+      endpoint: `http://127.0.0.1:${server.address().port}/api/mcp`,
+    });
+    const [initReply, replies] = stdout.trim().split('\n').map(JSON.parse);
+    assert.equal(initReply.result.protocolVersion, '2025-03-26');
+    assert.deepEqual(replies.map(({ id }) => id), [2, 3]);
+    assert.deepEqual(versions, [undefined, '2025-03-26']);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('stdio bridge emits a correlated JSON-RPC error for an HTTP 503 HTML response', async () => {
   const stdout = await runBridgeWithResponse(new Response('<html>Service Unavailable</html>', {
     status: 503,

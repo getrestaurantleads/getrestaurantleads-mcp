@@ -1,6 +1,6 @@
 # GetRestaurantLeads MCP Server
 
-Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **46 official US state and municipal government open-data feeds across 22 jurisdictions** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ`).
+Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **46 official US state and municipal government open-data feeds across 22 US jurisdictions (21 states + DC)** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ`).
 
 - **Hosted Streamable HTTP Endpoint**: `https://getrestaurantleads.com/api/mcp`
 - **Hosted MCP Guide**: `https://getrestaurantleads.com/mcp`
@@ -47,7 +47,7 @@ See [`catalog.json`](./catalog.json) for machine-readable parameter definitions.
 |---|---|---|---|
 | `search_restaurant_leads` | Anonymous ($0) | `state?`, `venue_type?`, `q?`, `limit?` (1–25) | Masked public preview leads (street house numbers masked; owner/phone/mailing/legal entity redacted). |
 | `get_state_coverage` | Anonymous ($0) | `state` (required, e.g. `TX`, `FL`, `CA`) | Official agencies, `.gov` source feeds, sync cadence, pre-opening lead-time window, top cities & live counts. |
-| `get_national_openings_stats` | Anonymous ($0) | None | Live 22-state totals, pre-opening signal counts, venue category shares, and filing signal mix. |
+| `get_national_openings_stats` | Anonymous ($0) | None | Live 22-jurisdiction totals, pre-opening signal counts, venue category shares, and filing signal mix. |
 | `list_official_feeds` | Anonymous ($0) | `state?` (optional) | Static directory of all 46 official US state & municipal government open-data feeds with portal URLs. |
 | `get_pricing_and_csv_schema` | Anonymous ($0) | None | Transparent `$49/$129` monthly, `$390/$990` annual pricing, 7-day trial/refund terms & full 18-column CSV dictionary. |
 
@@ -144,9 +144,9 @@ node --test ./test/bridge.test.mjs
 
 | Plan | Price | Trial & Refund | What You Get |
 |---|---|---|---|
-| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows/call, live 22-state stats & 46-feed directory. |
-| **Single State Feed** | $49/mo ($390/yr) | 7-day free trial + 7-day full refund | Pick any 1 of 22 US states/DC. Instant full unmasked 18-column CSV download + weekly Monday email digest. |
-| **All 22 States Nationwide** | $129/mo ($990/yr) | 7-day free trial + 7-day full refund | Full unmasked 18-column CSV across all 22 US jurisdictions + automatic access to every new state added. |
+| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows/call, live 22-jurisdiction stats & 46-feed directory. |
+| **Single State Feed** | $49/mo ($390/yr) | 7-day free trial + 7-day full refund | Pick any 1 of 22 US jurisdictions. Instant full unmasked 18-column CSV download + weekly Monday email digest. |
+| **All 22 US Jurisdictions** | $129/mo ($990/yr) | 7-day free trial + 7-day full refund | Full unmasked 18-column CSV across all 22 US jurisdictions + automatic access to every new state added. |
 
 Unmasked subscriber CSVs include full street address, named owner/permittee (where filed), legal entity, separate corporate mailing address, direct phone number (where on record), dining-room seat count, and pre-opening urgency score (35–98).
 
