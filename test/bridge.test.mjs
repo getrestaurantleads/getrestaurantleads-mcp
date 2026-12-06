@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable, Writable } from 'node:stream';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -10,6 +13,7 @@ import {
   extractJsonRpcPayloads,
   forwardJsonRpc,
   resolveEndpoint,
+  runStdioBridge,
 } from '../src/index.mjs';
 
 test('resolveEndpoint accepts HTTPS and localhost HTTP and rejects insecure remote HTTP', () => {
@@ -97,7 +101,12 @@ test('forwardJsonRpc handles JSON, SSE, 202 Accepted notifications, and Mcp-Sess
   }
 });
 
-test('stdio bridge process works end-to-end against a local Streamable HTTP mock server', async () => {
+test('stdio bridge runs through an npm-style symlink against a local Streamable HTTP mock server', async (t) => {
+  const binDir = mkdtempSync(join(tmpdir(), 'grl-mcp-bin-'));
+  t.after(() => rmSync(binDir, { recursive: true, force: true }));
+  const entryPath = fileURLToPath(new URL('../src/index.mjs', import.meta.url));
+  const binPath = join(binDir, 'getrestaurantleads-mcp');
+  symlinkSync(entryPath, binPath);
   const receivedMethods = [];
   const server = http.createServer((req, res) => {
     let body = '';
@@ -163,8 +172,7 @@ test('stdio bridge process works end-to-end against a local Streamable HTTP mock
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const endpoint = `http://127.0.0.1:${server.address().port}/api/mcp`;
-    const entryPath = fileURLToPath(new URL('../src/index.mjs', import.meta.url));
-    const child = spawn(process.execPath, [entryPath], {
+    const child = spawn(binPath, [], {
       env: { ...process.env, GETRESTAURANTLEADS_MCP_URL: endpoint },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
@@ -209,6 +217,43 @@ test('stdio bridge process works end-to-end against a local Streamable HTTP mock
   }
 });
 
+async function runBridgeWithResponse(response) {
+  let stdout = '';
+  await runStdioBridge({
+    input: Readable.from(['{"jsonrpc":"2.0","id":42,"method":"ping"}\n']),
+    output: new Writable({
+      write(chunk, _encoding, callback) {
+        stdout += chunk.toString();
+        callback();
+      },
+    }),
+    fetchImpl: async () => response,
+  });
+  return stdout;
+}
+
+test('stdio bridge emits a correlated JSON-RPC error for an HTTP 503 HTML response', async () => {
+  const stdout = await runBridgeWithResponse(new Response('<html>Service Unavailable</html>', {
+    status: 503,
+    headers: { 'Content-Type': 'text/html' },
+  }));
+  assert.doesNotMatch(stdout, /<html>/);
+  assert.deepEqual(JSON.parse(stdout), {
+    jsonrpc: '2.0', id: 42, error: { code: -32603, message: 'MCP endpoint HTTP 503' },
+  });
+});
+
+test('stdio bridge correlates an HTTP 429 JSON-RPC error carrying id null', async () => {
+  const error = { code: -32029, message: 'Rate limit exceeded' };
+  const response = new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error }, null, 2), {
+    status: 429,
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const stdout = await runBridgeWithResponse(response);
+  assert.equal(stdout.trim().split('\n').length, 1);
+  assert.deepEqual(JSON.parse(stdout), { jsonrpc: '2.0', id: 42, error });
+});
+
 test('package manifests expose all 5 GetRestaurantLeads tools and independent brand metadata', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const catalog = JSON.parse(readFileSync(new URL('../catalog.json', import.meta.url), 'utf8'));
@@ -221,6 +266,10 @@ test('package manifests expose all 5 GetRestaurantLeads tools and independent br
   assert.equal(pkg.repository.url, 'https://github.com/getrestaurantleads/getrestaurantleads-mcp.git');
   assert.equal(pkg.dependencies, undefined);
 
+  assert.equal(catalog.coverage.states_count, 22);
+  assert.equal(new Set(catalog.coverage.states).size, 22);
+  assert.equal(catalog.coverage.official_feeds_count, 46);
+  assert.ok(serverManifest.description.length <= 100);
   assert.equal(catalog.endpoint, 'https://getrestaurantleads.com/api/mcp');
   assert.deepEqual(
     catalog.tools.map((t) => t.name),

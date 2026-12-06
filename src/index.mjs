@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +22,25 @@ export function resolveEndpoint(raw = process.env.GETRESTAURANTLEADS_MCP_URL) {
   return parsed.toString();
 }
 
+function isJson(text) {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isJsonRpcMessage(value) {
+  if (!value || typeof value !== 'object' || value.jsonrpc !== '2.0') return false;
+  if (typeof value.method === 'string') return true;
+  if (!Object.hasOwn(value, 'id')) return false;
+  if (Object.hasOwn(value, 'error')) {
+    return Number.isInteger(value.error?.code) && typeof value.error?.message === 'string';
+  }
+  return Object.hasOwn(value, 'result');
+}
+
 export function extractJsonRpcPayloads(contentType, bodyText) {
   const trimmed = bodyText.trim();
   if (!trimmed) return [];
@@ -32,11 +53,11 @@ export function extractJsonRpcPayloads(contentType, bodyText) {
         .map((line) => line.slice(5).trimStart());
       if (dataLines.length === 0) continue;
       const joined = dataLines.join('\n').trim();
-      if (joined && joined !== '[DONE]') messages.push(joined);
+      if (joined && isJson(joined)) messages.push(joined);
     }
     return messages;
   }
-  return [trimmed];
+  return isJson(trimmed) ? [trimmed] : [];
 }
 
 export async function forwardJsonRpc(
@@ -80,9 +101,14 @@ export async function forwardJsonRpc(
     }
     const text = await res.text();
     const ct = res.headers.get('content-type') || '';
-    const payloads = extractJsonRpcPayloads(ct, text);
-    if (!res.ok && payloads.length === 0) {
-      throw new Error(`MCP endpoint HTTP ${res.status}: ${text.slice(0, 200)}`);
+    const payloads = extractJsonRpcPayloads(ct, text).filter((payload) => {
+      const parsed = JSON.parse(payload);
+      return Array.isArray(parsed)
+        ? parsed.length > 0 && parsed.every(isJsonRpcMessage)
+        : isJsonRpcMessage(parsed);
+    });
+    if (payloads.length === 0) {
+      throw new Error(res.ok ? 'MCP endpoint returned no JSON-RPC payload' : `MCP endpoint HTTP ${res.status}`);
     }
     return payloads;
   } finally {
@@ -135,7 +161,11 @@ export async function runStdioBridge({
         },
       });
       for (const payload of payloads) {
-        output.write(`${payload}\n`);
+        const message = JSON.parse(payload);
+        if (hasId && parsedId !== null && message.id === null && message.error) {
+          message.id = parsedId;
+        }
+        output.write(`${JSON.stringify(message)}\n`);
       }
     } catch (err) {
       if (hasId && parsedId !== null) {
@@ -154,10 +184,17 @@ export async function runStdioBridge({
   }
 }
 
-const currentFile = fileURLToPath(import.meta.url);
-const invokedDirectly = process.argv[1] && process.argv[1] === currentFile;
+function isDirectCliInvocation(argv1, importMetaUrl) {
+  if (!argv1) return false;
+  const currentFile = fileURLToPath(importMetaUrl);
+  try {
+    return realpathSync(argv1) === realpathSync(currentFile);
+  } catch {
+    return path.resolve(argv1) === path.resolve(currentFile);
+  }
+}
 
-if (invokedDirectly) {
+if (isDirectCliInvocation(process.argv[1], import.meta.url)) {
   runStdioBridge().catch((err) => {
     process.stderr.write(
       `getrestaurantleads-mcp fatal: ${err instanceof Error ? err.message : String(err)}\n`
