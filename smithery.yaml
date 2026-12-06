@@ -1,0 +1,16 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      mcpUrl:
+        type: string
+        title: Hosted MCP Endpoint URL (Optional)
+        default: https://getrestaurantleads.com/api/mcp
+        description: Defaults to the free anonymous read-only hosted Streamable HTTP endpoint at https://getrestaurantleads.com/api/mcp.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['src/index.mjs'],
+      env: config.mcpUrl ? { GETRESTAURANTLEADS_MCP_URL: config.mcpUrl } : {}
+    })

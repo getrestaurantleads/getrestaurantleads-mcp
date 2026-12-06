@@ -1,0 +1,62 @@
+{
+  "name": "getrestaurantleads",
+  "version": "1.0.0",
+  "endpoint": "https://getrestaurantleads.com/api/mcp",
+  "transport": "streamable-http",
+  "auth": "anonymous_read_only",
+  "openapi": "https://getrestaurantleads.com/openapi.json",
+  "documentation": "https://getrestaurantleads.com/mcp",
+  "developers": "https://getrestaurantleads.com/developers",
+  "repository": "https://github.com/getrestaurantleads/getrestaurantleads-mcp",
+  "coverage": {
+    "states_count": 17,
+    "official_feeds_count": 35,
+    "states": ["TX", "NY", "FL", "CA", "IL", "WA", "OR", "MA", "PA", "DC", "CT", "CO", "NC", "MD", "OH", "MO", "VA"]
+  },
+  "tools": [
+    {
+      "name": "search_restaurant_leads",
+      "auth": "anonymous",
+      "readOnly": true,
+      "description": "Search masked public previews of US pre-opening restaurant, bar, and cafe leads across 17 US jurisdictions.",
+      "parameters": {
+        "state": "Optional 2-letter US state/DC code (TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA)",
+        "venue_type": "Optional enum: full_service | limited_service | bar | cafe_bakery | food_other",
+        "q": "Optional keyword search across business name, city, or raw category (max 64 chars)",
+        "limit": "Optional integer clamped 1..25 (default 10)"
+      }
+    },
+    {
+      "name": "get_state_coverage",
+      "auth": "anonymous",
+      "readOnly": true,
+      "description": "Return official licensing agencies, government feeds, sync cadence, pre-opening lead-time window, top cities, and live indexed stats for a covered US state or DC.",
+      "parameters": {
+        "state": "Required 2-letter US state/DC code (e.g. TX, FL, CA, NY) or state slug (e.g. texas)"
+      }
+    },
+    {
+      "name": "get_national_openings_stats",
+      "auth": "anonymous",
+      "readOnly": true,
+      "description": "Return live 17-state aggregate filing totals, pre-opening signal counts, venue category mix, and filing signal shares.",
+      "parameters": {}
+    },
+    {
+      "name": "list_official_feeds",
+      "auth": "anonymous",
+      "readOnly": true,
+      "description": "Return the static catalog of all 35 official US state and municipal government open-data feeds across 17 jurisdictions with portal URLs.",
+      "parameters": {
+        "state": "Optional 2-letter US state/DC code filter"
+      }
+    },
+    {
+      "name": "get_pricing_and_csv_schema",
+      "auth": "anonymous",
+      "readOnly": true,
+      "description": "Return transparent monthly/annual subscription pricing ($49/$129 monthly, $390/$990 annual), 7-day trial/refund terms, and the complete 18-column CRM CSV field dictionary.",
+      "parameters": {}
+    }
+  ]
+}

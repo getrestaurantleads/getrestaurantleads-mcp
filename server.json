@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.getrestaurantleads/mcp",
+  "title": "GetRestaurantLeads — US Pre-Opening Restaurant Leads",
+  "description": "Free read-only MCP server for US pre-opening restaurant leads across 17 states (35 .gov feeds).",
+  "websiteUrl": "https://getrestaurantleads.com/mcp",
+  "repository": {
+    "url": "https://github.com/getrestaurantleads/getrestaurantleads-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://getrestaurantleads.com/api/mcp"
+    }
+  ]
+}

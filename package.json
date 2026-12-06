@@ -1,0 +1,45 @@
+{
+  "name": "@getrestaurantleads/mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency Model Context Protocol (MCP) stdio bridge and catalog for GetRestaurantLeads — US pre-opening restaurant, bar, and cafe leads from 35 official government feeds across 17 jurisdictions.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://getrestaurantleads.com/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/getrestaurantleads/getrestaurantleads-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "restaurant-leads",
+    "hospitality",
+    "b2b-sales",
+    "liquor-licenses",
+    "sales-tax-permits",
+    "food-service",
+    "pos-leads",
+    "claude",
+    "cursor",
+    "chatgpt",
+    "codex",
+    "vscode"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "getrestaurantleads-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src/",
+    "catalog.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./src/index.mjs",
+    "test": "node --test ./test/bridge.test.mjs"
+  }
+}

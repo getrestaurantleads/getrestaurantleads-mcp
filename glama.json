@@ -1,0 +1,8 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["getrestaurantleads"],
+  "name": "GetRestaurantLeads US Pre-Opening Restaurant Leads MCP Server",
+  "homepage": "https://getrestaurantleads.com/mcp",
+  "repository": "https://github.com/getrestaurantleads/getrestaurantleads-mcp",
+  "license": "MIT"
+}
