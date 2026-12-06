@@ -11,7 +11,30 @@
   "coverage": {
     "states_count": 22,
     "official_feeds_count": 46,
-    "states": ["TX", "NY", "FL", "CA", "IL", "WA", "OR", "MA", "PA", "DC", "CT", "CO", "NC", "MD", "OH", "MO", "VA", "TN", "KY", "MI", "DE", "AZ"]
+    "states": [
+      "TX",
+      "NY",
+      "FL",
+      "CA",
+      "IL",
+      "WA",
+      "OR",
+      "MA",
+      "PA",
+      "DC",
+      "CT",
+      "CO",
+      "NC",
+      "MD",
+      "OH",
+      "MO",
+      "VA",
+      "TN",
+      "KY",
+      "MI",
+      "DE",
+      "AZ"
+    ]
   },
   "tools": [
     {
