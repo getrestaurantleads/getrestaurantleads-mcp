@@ -1,6 +1,6 @@
 {
   "name": "getrestaurantleads",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "endpoint": "https://getrestaurantleads.com/api/mcp",
   "transport": "streamable-http",
   "auth": "anonymous_read_only",
@@ -9,18 +9,18 @@
   "developers": "https://getrestaurantleads.com/developers",
   "repository": "https://github.com/getrestaurantleads/getrestaurantleads-mcp",
   "coverage": {
-    "states_count": 17,
-    "official_feeds_count": 35,
-    "states": ["TX", "NY", "FL", "CA", "IL", "WA", "OR", "MA", "PA", "DC", "CT", "CO", "NC", "MD", "OH", "MO", "VA"]
+    "states_count": 22,
+    "official_feeds_count": 46,
+    "states": ["TX", "NY", "FL", "CA", "IL", "WA", "OR", "MA", "PA", "DC", "CT", "CO", "NC", "MD", "OH", "MO", "VA", "TN", "KY", "MI", "DE", "AZ"]
   },
   "tools": [
     {
       "name": "search_restaurant_leads",
       "auth": "anonymous",
       "readOnly": true,
-      "description": "Search masked public previews of US pre-opening restaurant, bar, and cafe leads across 17 US jurisdictions.",
+      "description": "Search masked public previews of US pre-opening restaurant, bar, and cafe leads across 22 US jurisdictions.",
       "parameters": {
-        "state": "Optional 2-letter US state/DC code (TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA)",
+        "state": "Optional 2-letter US state/DC code (TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ)",
         "venue_type": "Optional enum: full_service | limited_service | bar | cafe_bakery | food_other",
         "q": "Optional keyword search across business name, city, or raw category (max 64 chars)",
         "limit": "Optional integer clamped 1..25 (default 10)"
@@ -39,14 +39,14 @@
       "name": "get_national_openings_stats",
       "auth": "anonymous",
       "readOnly": true,
-      "description": "Return live 17-state aggregate filing totals, pre-opening signal counts, venue category mix, and filing signal shares.",
+      "description": "Return live 22-state aggregate filing totals, pre-opening signal counts, venue category mix, and filing signal shares.",
       "parameters": {}
     },
     {
       "name": "list_official_feeds",
       "auth": "anonymous",
       "readOnly": true,
-      "description": "Return the static catalog of all 35 official US state and municipal government open-data feeds across 17 jurisdictions with portal URLs.",
+      "description": "Return the static catalog of all 46 official US state and municipal government open-data feeds across 22 jurisdictions with portal URLs.",
       "parameters": {
         "state": "Optional 2-letter US state/DC code filter"
       }
