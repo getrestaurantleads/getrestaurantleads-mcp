@@ -69,14 +69,21 @@ export async function forwardJsonRpc(
     onSessionId,
     onProtocolVersion,
     fetchImpl = fetch,
+    apiKey = process.env.GETRESTAURANTLEADS_API_KEY,
     timeoutMs = REQUEST_TIMEOUT_MS,
   } = {}
 ) {
   const headers = {
     Accept: 'application/json, text/event-stream',
     'Content-Type': 'application/json',
-    'User-Agent': 'getrestaurantleads-mcp-bridge/1.0.2',
+    'User-Agent': 'getrestaurantleads-mcp-bridge/1.1.0',
   };
+  const target = new URL(endpoint);
+  if (apiKey && target.origin === new URL(DEFAULT_ENDPOINT).origin && target.pathname === '/api/mcp' &&
+      !target.username && !target.password && !target.search) {
+    if (!/^grl_live_[A-Za-z0-9_-]{43}$/.test(apiKey)) throw new Error('Invalid GETRESTAURANTLEADS_API_KEY format');
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
   if (sessionId) {
     headers['Mcp-Session-Id'] = sessionId;
   }

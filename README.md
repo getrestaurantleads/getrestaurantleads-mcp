@@ -53,6 +53,12 @@ See [`catalog.json`](./catalog.json) for machine-readable parameter definitions.
 
 ---
 
+## Active subscriber tools
+
+Create an API key in the [workspace](https://getrestaurantleads.com/app). Set `GETRESTAURANTLEADS_API_KEY` in the stdio client's environment, or send `Authorization: Bearer <key>` or `X-API-Key: <key>` to the hosted endpoint. The bridge sends the key only to the production MCP endpoint and rejects redirects.
+
+Authenticated `tools/list` includes `search_unmasked_leads` and `get_lead_details`. The original anonymous tools retain their masked preview contract. Unmasked rows share the monthly allowance with [paid REST](https://getrestaurantleads.com/developers), CSV exports, and Monday email attachments.
+
 ## Connect 6 AI Clients
 
 ### 1. Claude Desktop
@@ -145,10 +151,10 @@ node --test ./test/bridge.test.mjs
 | Plan | Price | Trial & Refund | What You Get |
 |---|---|---|---|
 | **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows/call, live 22-jurisdiction stats & 46-feed directory. |
-| **Single State Feed** | $49/mo ($390/yr) | 7-day free trial + 7-day full refund | Pick any 1 of 22 US jurisdictions. Instant full unmasked 18-column CSV download + weekly Monday email digest. |
-| **All 22 US Jurisdictions** | $129/mo ($990/yr) | 7-day free trial + 7-day full refund | Full unmasked 18-column CSV across all 22 US jurisdictions + automatic access to every new state added. |
+| **Single State Feed** | $49/mo ($390/yr) | 7-day free trial + 7-day full refund | Pick any 1 of 22 US jurisdictions. 5,000 rows per UTC month across CSV, REST, MCP and Monday email attachments. |
+| **All 22 US Jurisdictions** | $129/mo ($990/yr) | 7-day free trial + 7-day full refund | Full unmasked 18-column CSV across all 22 US jurisdictions; 25,000 rows per UTC month across delivery channels. |
 
-Unmasked subscriber CSVs include full street address, named owner/permittee (where filed), legal entity, separate corporate mailing address, direct phone number (where on record), dining-room seat count, and pre-opening urgency score (35–98).
+Free accounts can unlock 15 leads per UTC month. A verified account eligible for a 7-day trial can view or export 300 distinct leads from the past 30 days. Unmasked subscriber CSVs include full street address, named owner/permittee (where filed), legal entity, separate corporate mailing address, direct phone number (where on record), dining-room seat count, and pre-opening urgency score (35–98).
 
 ## Machine-Readable Discovery & Public Data Files
 

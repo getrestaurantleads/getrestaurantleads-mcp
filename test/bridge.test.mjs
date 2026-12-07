@@ -336,3 +336,28 @@ test('package manifests expose all 5 GetRestaurantLeads tools and independent br
     );
   }
 });
+
+test('sends the subscriber key only to the production MCP endpoint and blocks redirects', async () => {
+  const key = 'grl_live_' + 'a'.repeat(43);
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return Response.json({ jsonrpc: '2.0', id: 1, result: {} });
+  };
+  const request = '{"jsonrpc":"2.0","method":"tools/list","id":1}';
+  await forwardJsonRpc(request, { apiKey: key, fetchImpl });
+  await forwardJsonRpc(request, { endpoint: DEFAULT_ENDPOINT, apiKey: key, fetchImpl });
+  for (const endpoint of [
+    'https://other.example/api/mcp',
+    'https://getrestaurantleads.com/another-endpoint',
+    'https://getrestaurantleads.com/api/mcp?redirect=1',
+    'http://localhost:8787/api/mcp',
+  ]) await forwardJsonRpc(request, { endpoint, apiKey: key, fetchImpl });
+  assert.deepEqual(calls.map(({ options }) => options.headers.Authorization), [
+    `Bearer ${key}`, `Bearer ${key}`, undefined, undefined, undefined, undefined,
+  ]);
+  await assert.rejects(forwardJsonRpc(request, { apiKey: key, fetchImpl: async (_url, options) => {
+    assert.equal(options.redirect, 'manual');
+    return Response.redirect('https://other.example/api/mcp');
+  } }), /Unexpected redirect/);
+});

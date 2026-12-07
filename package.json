@@ -1,6 +1,6 @@
 {
   "name": "@getrestaurantleads/mcp",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Zero-dependency Model Context Protocol (MCP) stdio bridge and catalog for GetRestaurantLeads — US pre-opening restaurant, bar, and cafe leads from 46 official government feeds across 22 jurisdictions.",
   "type": "module",
   "license": "MIT",

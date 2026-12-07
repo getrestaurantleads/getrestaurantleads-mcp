@@ -1,6 +1,6 @@
 {
   "name": "getrestaurantleads",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "endpoint": "https://getrestaurantleads.com/api/mcp",
   "transport": "streamable-http",
   "auth": "anonymous_read_only",
@@ -81,5 +81,162 @@
       "description": "Return transparent monthly/annual subscription pricing ($49/$129 monthly, $390/$990 annual), 7-day trial/refund terms, and the complete 18-column CRM CSV field dictionary.",
       "parameters": {}
     }
-  ]
+  ],
+  "authenticated": {
+    "required_plan": "active",
+    "key_environment_variable": "GETRESTAURANTLEADS_API_KEY",
+    "workspace": "https://getrestaurantleads.com/app",
+    "tools": [
+      {
+        "name": "search_unmasked_leads",
+        "description": "Returns full lead details within your active subscription scope. Each row counts against the shared monthly quota.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "all",
+                "TX",
+                "NY",
+                "FL",
+                "CA",
+                "IL",
+                "WA",
+                "OR",
+                "MA",
+                "PA",
+                "DC",
+                "CT",
+                "CO",
+                "NC",
+                "MD",
+                "OH",
+                "MO",
+                "VA",
+                "TN",
+                "KY",
+                "MI",
+                "DE",
+                "AZ"
+              ]
+            },
+            "city": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "venue_type": {
+              "type": "string",
+              "enum": [
+                "full_service",
+                "limited_service",
+                "bar",
+                "cafe_bakery",
+                "food_other"
+              ]
+            },
+            "filing_type": {
+              "type": "string",
+              "enum": [
+                "sales_tax",
+                "liquor_pending",
+                "liquor_active",
+                "food_license",
+                "business_license",
+                "building_permit"
+              ]
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "all",
+                "pre_opening"
+              ]
+            },
+            "since_days": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "enum": [
+                    7,
+                    30,
+                    90
+                  ]
+                },
+                {
+                  "const": "all"
+                }
+              ]
+            },
+            "min_seats": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "has_phone": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "has_owner": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "q": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "newest"
+              ]
+            },
+            "cursor": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 10
+            },
+            "operation_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._:-]{1,128}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_lead_details",
+        "description": "Returns an unmasked lead by ID in your active subscription scope. Uses one row of the shared monthly quota.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "operation_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._:-]{1,128}$"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
 }

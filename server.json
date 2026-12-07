@@ -8,7 +8,7 @@
     "url": "https://github.com/getrestaurantleads/getrestaurantleads-mcp",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.1.0",
   "remotes": [
     {
       "type": "streamable-http",
