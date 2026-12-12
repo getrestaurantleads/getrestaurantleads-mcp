@@ -1,6 +1,6 @@
 # GetRestaurantLeads MCP Server
 
-Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **46 official US state and municipal government open-data feeds across 22 US jurisdictions (21 states + DC)** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ`).
+Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **71 official US state and municipal government open-data feeds across 25 US jurisdictions (24 states + DC)** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ, GA, NV, NJ`).
 
 - **Hosted Streamable HTTP Endpoint**: `https://getrestaurantleads.com/api/mcp`
 - **Hosted MCP Guide**: `https://getrestaurantleads.com/mcp`
@@ -47,9 +47,9 @@ See [`catalog.json`](./catalog.json) for machine-readable parameter definitions.
 |---|---|---|---|
 | `search_restaurant_leads` | Anonymous ($0) | `state?`, `venue_type?`, `q?`, `limit?` (1–25) | Masked public preview leads (street house numbers masked; owner/phone/mailing/legal entity redacted). |
 | `get_state_coverage` | Anonymous ($0) | `state` (required, e.g. `TX`, `FL`, `CA`) | Official agencies, `.gov` source feeds, sync cadence, pre-opening lead-time window, top cities & live counts. |
-| `get_national_openings_stats` | Anonymous ($0) | None | Live 22-jurisdiction totals, pre-opening signal counts, venue category shares, and filing signal mix. |
-| `list_official_feeds` | Anonymous ($0) | `state?` (optional) | Static directory of all 46 official US state & municipal government open-data feeds with portal URLs. |
-| `get_pricing_and_csv_schema` | Anonymous ($0) | None | Transparent `$49/$129` monthly, `$390/$990` annual pricing, 7-day trial/refund terms & full 18-column CSV dictionary. |
+| `get_national_openings_stats` | Anonymous ($0) | None | Live 25-jurisdiction totals, pre-opening signal counts, venue category shares, and filing signal mix. |
+| `list_official_feeds` | Anonymous ($0) | `state?` (optional) | Static directory of all 71 official US state & municipal government open-data feeds with portal URLs. |
+| `get_pricing_and_csv_schema` | Anonymous ($0) | None | $29/mo ($240/yr) or $69/mo ($588/yr), billing and refund terms & full 18-column CSV dictionary. |
 
 ---
 
@@ -148,13 +148,15 @@ node --test ./test/bridge.test.mjs
 
 ## Transparent Pricing: Free MCP vs Paid 18-Column CSV
 
-| Plan | Price | Trial & Refund | What You Get |
+| Plan | Price | Access | What You Get |
 |---|---|---|---|
-| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows/call, live 22-jurisdiction stats & 46-feed directory. |
-| **Single State Feed** | $49/mo ($390/yr) | 7-day free trial + 7-day full refund | Pick any 1 of 22 US jurisdictions. 5,000 rows per UTC month across CSV, REST, MCP and Monday email attachments. |
-| **All 22 US Jurisdictions** | $129/mo ($990/yr) | 7-day free trial + 7-day full refund | Full unmasked 18-column CSV across all 22 US jurisdictions; 25,000 rows per UTC month across delivery channels. |
+| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows per call, live 25-jurisdiction stats and the 71-feed directory. |
+| **Single State Feed** | $29/mo ($240/yr) | Active subscription | Pick one covered jurisdiction. 5,000 rows per UTC month across CSV, REST, MCP and Monday attachments. |
+| **All 25 US Jurisdictions** | $69/mo ($588/yr) | Active subscription | CSV access across all covered jurisdictions. 25,000 rows per UTC month across the same delivery channels. |
 
-Free accounts can unlock 15 leads per UTC month. A verified account eligible for a 7-day trial can view or export 300 distinct leads from the past 30 days. Unmasked subscriber CSVs include full street address, named owner/permittee (where filed), legal entity, separate corporate mailing address, direct phone number (where on record), dining-room seat count, and pre-opening urgency score (35–98).
+Verify your email on a free account to unlock 15 full leads per UTC month. No card required. Stripe charges you at checkout for paid plans. You can immediately search all historical records in your coverage area and use your monthly row allowance. 7-day full refund policy. Request a full refund within 7 days of your first paid charge.
+
+25 US jurisdictions (24 states + DC) and 71 official government feeds. Statewide feeds in 13 states, districtwide coverage in DC, and selected metros or counties in 11 states. The default OCI ETL refreshes 58 feeds daily. The other 13 feeds use periodic or bulk syncs. Counts represent government agency filings deduplicated by source_id + external_id. Active launch signals reflect filing milestones. Several filings can refer to the same venue, and a filing alone does not establish an opening date. The 18-column CSV provides feed-level provenance. Each row includes a Source feed key linked through the coverage directory to an official portal, plus filing type, status and filing date where published.
 
 ## Machine-Readable Discovery & Public Data Files
 

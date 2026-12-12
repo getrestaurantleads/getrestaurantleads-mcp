@@ -76,7 +76,7 @@ export async function forwardJsonRpc(
   const headers = {
     Accept: 'application/json, text/event-stream',
     'Content-Type': 'application/json',
-    'User-Agent': 'getrestaurantleads-mcp-bridge/1.1.0',
+    'User-Agent': 'getrestaurantleads-mcp-bridge/1.1.1',
   };
   const target = new URL(endpoint);
   if (apiKey && target.origin === new URL(DEFAULT_ENDPOINT).origin && target.pathname === '/api/mcp' &&
@@ -145,6 +145,7 @@ export async function runStdioBridge({
   output = process.stdout,
   endpoint = resolveEndpoint(),
   fetchImpl = fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 } = {}) {
   let sessionId = '';
   let negotiatedProtocolVersion = '';
@@ -157,14 +158,9 @@ export async function runStdioBridge({
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    let hasId = false;
-    let parsedId = null;
+    let request;
     try {
-      const msg = JSON.parse(trimmed);
-      if (msg && typeof msg === 'object' && Object.prototype.hasOwnProperty.call(msg, 'id')) {
-        hasId = true;
-        parsedId = msg.id;
-      }
+      request = JSON.parse(trimmed);
     } catch {
       output.write(
         `${JSON.stringify({
@@ -176,12 +172,24 @@ export async function runStdioBridge({
       continue;
     }
 
+    const isBatch = Array.isArray(request);
+    const requestIds = (isBatch ? request : [request])
+      .filter((message) => message && typeof message === 'object' &&
+        Object.hasOwn(message, 'id') && message.id !== null && message.id !== undefined)
+      .map(({ id }) => id);
+    const write = (message) => output.write(`${JSON.stringify(message)}\n`);
+    const writeCorrelatedErrors = (error) => {
+      const replies = requestIds.map((id) => ({ jsonrpc: '2.0', id, error }));
+      if (replies.length) write(isBatch ? replies : replies[0]);
+    };
+
     try {
       const payloads = await forwardJsonRpc(trimmed, {
         endpoint,
         sessionId,
         protocolVersion: negotiatedProtocolVersion,
         fetchImpl,
+        timeoutMs,
         onSessionId: (next) => {
           sessionId = next;
         },
@@ -191,24 +199,18 @@ export async function runStdioBridge({
       });
       for (const payload of payloads) {
         const message = JSON.parse(payload);
-        if (hasId && parsedId !== null && message.id === null && message.error) {
-          message.id = parsedId;
+        if (message.id === null && message.error && message.error.code !== -32700 &&
+            (isBatch ? payloads.length === 1 : requestIds.length > 0)) {
+          writeCorrelatedErrors(message.error);
+          continue;
         }
-        output.write(`${JSON.stringify(message)}\n`);
+        write(message);
       }
     } catch (err) {
-      if (hasId && parsedId !== null) {
-        output.write(
-          `${JSON.stringify({
-            jsonrpc: '2.0',
-            id: parsedId,
-            error: {
-              code: -32603,
-              message: err instanceof Error ? err.message : 'MCP bridge error',
-            },
-          })}\n`
-        );
-      }
+      writeCorrelatedErrors({
+        code: -32603,
+        message: err instanceof Error ? err.message : 'MCP bridge error',
+      });
     }
   }
 }

@@ -307,9 +307,9 @@ test('package manifests expose all 5 GetRestaurantLeads tools and independent br
   assert.equal(pkg.repository.url, 'https://github.com/getrestaurantleads/getrestaurantleads-mcp.git');
   assert.equal(pkg.dependencies, undefined);
 
-  assert.equal(catalog.coverage.states_count, 22);
-  assert.equal(new Set(catalog.coverage.states).size, 22);
-  assert.equal(catalog.coverage.official_feeds_count, 46);
+  assert.equal(catalog.coverage.states_count, 25);
+  assert.equal(new Set(catalog.coverage.states).size, 25);
+  assert.equal(catalog.coverage.official_feeds_count, 71);
   assert.ok(serverManifest.description.length <= 100);
   assert.equal(catalog.endpoint, 'https://getrestaurantleads.com/api/mcp');
   assert.deepEqual(
@@ -360,4 +360,96 @@ test('sends the subscriber key only to the production MCP endpoint and blocks re
     assert.equal(options.redirect, 'manual');
     return Response.redirect('https://other.example/api/mcp');
   } }), /Unexpected redirect/);
+});
+
+const batchRequests = [
+  { jsonrpc: '2.0', id: 0, method: 'ping' },
+  { jsonrpc: '2.0', id: 'list', method: 'tools/list' },
+];
+const notification = { jsonrpc: '2.0', method: 'notifications/initialized' };
+
+async function runNegotiatedBatch(batch, respond, protocolVersion = '2025-03-26', timeoutMs) {
+  const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion } };
+  const reply = { jsonrpc: '2.0', id: 1, result: { protocolVersion } };
+  const output = [];
+  let sentBatch;
+  let sentVersion;
+  await runStdioBridge({
+    endpoint: 'http://localhost:8787/api/mcp',
+    input: Readable.from([initialize, batch].map((msg) => JSON.stringify(msg) + '\n')),
+    output: new Writable({
+      write(chunk, _encoding, callback) {
+        output.push(JSON.parse(chunk.toString()));
+        callback();
+      },
+    }),
+    timeoutMs,
+    fetchImpl: async (_url, { body, headers, signal }) => {
+      const message = JSON.parse(body);
+      if (message.method === 'initialize') return Response.json(reply);
+      sentBatch = message;
+      sentVersion = headers['MCP-Protocol-Version'];
+      return respond(signal);
+    },
+  });
+  assert.deepEqual(sentBatch, batch);
+  assert.equal(sentVersion, protocolVersion);
+  assert.deepEqual(output.shift(), reply);
+  return output;
+}
+
+const expectedBatchErrors = (error) => [
+  batchRequests.map(({ id }) => ({ jsonrpc: '2.0', id, error })),
+];
+
+const batchTransportFailures = [
+  ['503 HTML', () => new Response('<html>Unavailable</html>', { status: 503 }), 'MCP endpoint HTTP 503'],
+  ['200 non-JSON', () => new Response('not JSON'), 'MCP endpoint returned no JSON-RPC payload'],
+  ['fetch reject', () => Promise.reject(new Error('Network failure')), 'Network failure'],
+  ['timeout', (signal) => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  }), 'This operation was aborted', 10],
+];
+for (const [label, respond, message, timeoutMs] of batchTransportFailures) {
+  test(`stdio bridge correlates legacy batch errors for ${label}`, async () => {
+    const mixed = [batchRequests[0], notification, { ...notification, id: null }, batchRequests[1]];
+    assert.deepEqual(
+      await runNegotiatedBatch(mixed, respond, '2025-03-26', timeoutMs),
+      expectedBatchErrors({ code: -32603, message }),
+    );
+  });
+}
+
+test('stdio bridge correlates a legacy batch-wide HTTP 429 error', async () => {
+  const error = { code: -32029, message: 'Rate limit exceeded', data: { retryAfter: 2 } };
+  const respond = () => Response.json({ jsonrpc: '2.0', id: null, error }, { status: 429 });
+  assert.deepEqual(await runNegotiatedBatch([...batchRequests, notification], respond), expectedBatchErrors(error));
+});
+
+test('stdio bridge suppresses transport and upstream batch-wide errors for legacy notifications', async () => {
+  const batch = [notification, { ...notification, method: 'notifications/cancelled' }];
+  assert.deepEqual(await runNegotiatedBatch(batch, batchTransportFailures[0][1]), []);
+  assert.deepEqual(await runNegotiatedBatch(batch, () => Response.json({
+    jsonrpc: '2.0', id: null, error: { code: -32029, message: 'Rate limit exceeded' },
+  }, { status: 429 })), []);
+});
+
+test('stdio bridge preserves an upstream JSON-RPC parse error for a legacy batch', async () => {
+  const parseError = { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } };
+  assert.deepEqual(await runNegotiatedBatch(batchRequests, () => Response.json(parseError, { status: 400 })), [parseError]);
+});
+
+test('stdio bridge preserves legacy batch arrays with successes and per-request failures', async () => {
+  const first = { jsonrpc: '2.0', id: 0, result: {} };
+  const success = { jsonrpc: '2.0', id: 'list', result: { tools: [] } };
+  const failure = { jsonrpc: '2.0', id: 'list', error: { code: -32601, message: 'Method not found' } };
+  for (const replies of [[success, first], [failure, first]]) {
+    assert.deepEqual(await runNegotiatedBatch([...batchRequests, notification], () => Response.json(replies)), [replies]);
+  }
+});
+
+test('stdio bridge forwards the newer protocol version when the server rejects a batch', async () => {
+  const error = { code: -32600, message: 'Batch arrays require MCP-Protocol-Version 2025-03-26' };
+  const respond = () => Response.json({ jsonrpc: '2.0', id: null, error }, { status: 400 });
+  assert.deepEqual(await runNegotiatedBatch(batchRequests, respond, '2025-06-18'), expectedBatchErrors(error));
 });
