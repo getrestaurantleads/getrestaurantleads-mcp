@@ -307,9 +307,9 @@ test('package manifests expose all 5 GetRestaurantLeads tools and independent br
   assert.equal(pkg.repository.url, 'https://github.com/getrestaurantleads/getrestaurantleads-mcp.git');
   assert.equal(pkg.dependencies, undefined);
 
-  assert.equal(catalog.coverage.states_count, 25);
-  assert.equal(new Set(catalog.coverage.states).size, 25);
-  assert.equal(catalog.coverage.official_feeds_count, 71);
+  assert.equal(catalog.coverage.states_count, 27);
+  assert.equal(new Set(catalog.coverage.states).size, 27);
+  assert.equal(catalog.coverage.official_feeds_count, 88);
   assert.ok(serverManifest.description.length <= 100);
   assert.equal(catalog.endpoint, 'https://getrestaurantleads.com/api/mcp');
   assert.deepEqual(

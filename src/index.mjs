@@ -76,7 +76,7 @@ export async function forwardJsonRpc(
   const headers = {
     Accept: 'application/json, text/event-stream',
     'Content-Type': 'application/json',
-    'User-Agent': 'getrestaurantleads-mcp-bridge/1.1.1',
+    'User-Agent': 'getrestaurantleads-mcp-bridge/1.1.2',
   };
   const target = new URL(endpoint);
   if (apiKey && target.origin === new URL(DEFAULT_ENDPOINT).origin && target.pathname === '/api/mcp' &&

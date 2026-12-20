@@ -1,11 +1,13 @@
 # GetRestaurantLeads MCP Server
 
-Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **71 official US state and municipal government open-data feeds across 25 US jurisdictions (24 states + DC)** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ, GA, NV, NJ`).
+Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 20+ stdio bridge for **[GetRestaurantLeads](https://getrestaurantleads.com)** — US pre-opening restaurant, bar, and cafe B2B sales-leads database built from **88 official US state and municipal government open-data feeds across 27 US jurisdictions (26 states + DC)** (`TX, NY, FL, CA, IL, WA, OR, MA, PA, DC, CT, CO, NC, MD, OH, MO, VA, TN, KY, MI, DE, AZ, GA, NV, NJ, IN, WI`).
 
 - **Hosted Streamable HTTP Endpoint**: `https://getrestaurantleads.com/api/mcp`
 - **Hosted MCP Guide**: `https://getrestaurantleads.com/mcp`
 - **REST API & 18-Column CSV Docs**: `https://getrestaurantleads.com/developers`
 - **OpenAPI 3.1 Specification**: `https://getrestaurantleads.com/openapi.json`
+
+Before importing a list, [compare owner, phone and seating coverage by market](https://getrestaurantleads.com/restaurant-database#field-coverage) and [download the masked sample CSV](https://getrestaurantleads.com/data/sample.csv). Each row represents a filing. An owner or permittee can be a company or manager, and a capacity value can represent a license tier. Check the [source directory](https://getrestaurantleads.com/coverage#sources) and [current plans](https://getrestaurantleads.com/#pricing) before quoting coverage or price.
 
 ---
 
@@ -46,9 +48,9 @@ See [`catalog.json`](./catalog.json) for machine-readable parameter definitions.
 | Tool | Auth & Cost | Parameters | What It Returns |
 |---|---|---|---|
 | `search_restaurant_leads` | Anonymous ($0) | `state?`, `venue_type?`, `q?`, `limit?` (1–25) | Masked public preview leads (street house numbers masked; owner/phone/mailing/legal entity redacted). |
-| `get_state_coverage` | Anonymous ($0) | `state` (required, e.g. `TX`, `FL`, `CA`) | Official agencies, `.gov` source feeds, sync cadence, pre-opening lead-time window, top cities & live counts. |
-| `get_national_openings_stats` | Anonymous ($0) | None | Live 25-jurisdiction totals, pre-opening signal counts, venue category shares, and filing signal mix. |
-| `list_official_feeds` | Anonymous ($0) | `state?` (optional) | Static directory of all 71 official US state & municipal government open-data feeds with portal URLs. |
+| `get_state_coverage` | Anonymous ($0) | `state` (required, e.g. `TX`, `FL`, `CA`) | Official agencies, official government source feeds, sync cadence, pre-opening lead-time window, top cities & live counts. |
+| `get_national_openings_stats` | Anonymous ($0) | None | Live 27-jurisdiction totals, pre-opening signal counts, venue category shares, and filing signal mix. |
+| `list_official_feeds` | Anonymous ($0) | `state?` (optional) | Static directory of all 88 official US state & municipal government open-data feeds with portal URLs. |
 | `get_pricing_and_csv_schema` | Anonymous ($0) | None | $29/mo ($240/yr) or $69/mo ($588/yr), billing and refund terms & full 18-column CSV dictionary. |
 
 ---
@@ -57,7 +59,7 @@ See [`catalog.json`](./catalog.json) for machine-readable parameter definitions.
 
 Create an API key in the [workspace](https://getrestaurantleads.com/app). Set `GETRESTAURANTLEADS_API_KEY` in the stdio client's environment, or send `Authorization: Bearer <key>` or `X-API-Key: <key>` to the hosted endpoint. The bridge sends the key only to the production MCP endpoint and rejects redirects.
 
-Authenticated `tools/list` includes `search_unmasked_leads` and `get_lead_details`. The original anonymous tools retain their masked preview contract. Unmasked rows share the monthly allowance with [paid REST](https://getrestaurantleads.com/developers), CSV exports, and Monday email attachments.
+Authenticated `tools/list` includes `search_unmasked_leads` and `get_lead_details`. The original anonymous tools retain their masked preview contract. Unmasked rows share the monthly allowance with [paid REST](https://getrestaurantleads.com/developers), CSV exports, daily alerts, and (All States plans) webhooks.
 
 ## Connect 6 AI Clients
 
@@ -150,13 +152,13 @@ node --test ./test/bridge.test.mjs
 
 | Plan | Price | Access | What You Get |
 |---|---|---|---|
-| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked preview rows per call, live 25-jurisdiction stats and the 71-feed directory. |
-| **Single State Feed** | $29/mo ($240/yr) | Active subscription | Pick one covered jurisdiction. 5,000 rows per UTC month across CSV, REST, MCP and Monday attachments. |
-| **All 25 US Jurisdictions** | $69/mo ($588/yr) | Active subscription | CSV access across all covered jurisdictions. 25,000 rows per UTC month across the same delivery channels. |
+| **Anonymous MCP & Public API** | $0 | Always free | 5 read-only MCP tools, up to 25 masked rows per MCP search or 50 via REST /api/leads, live 27-jurisdiction stats and the 88-feed directory. |
+| **Single State Feed** | $29/mo ($240/yr) | Active subscription | Pick one covered jurisdiction. 5,000 rows per UTC month across CSV, REST, MCP, and daily alerts. |
+| **All 27 US Jurisdictions** | $69/mo ($588/yr) | Active subscription | Access across all covered jurisdictions. 25,000 rows per UTC month across CSV, REST, MCP, daily alerts, and outbound webhooks. |
 
-Verify your email on a free account to unlock 15 full leads per UTC month. No card required. Stripe charges you at checkout for paid plans. You can immediately search all historical records in your coverage area and use your monthly row allowance. 7-day full refund policy. Request a full refund within 7 days of your first paid charge.
+Verify your email on a free account to unlock 15 full leads per UTC month. No card required. Stripe charges you at checkout for paid plans. You can immediately search all historical records in your coverage area and use your monthly row allowance. The Monday digest automatically emails up to 1,000 new matching filings in a CSV on active paid plans. It skips previously exported or delivered records and uses no monthly rows, even when your balance is zero. 7-day full refund policy. Request a full refund within 7 days of your first paid charge.
 
-25 US jurisdictions (24 states + DC) and 71 official government feeds. Statewide feeds in 13 states, districtwide coverage in DC, and selected metros or counties in 11 states. The default OCI ETL refreshes 58 feeds daily. The other 13 feeds use periodic or bulk syncs. Counts represent government agency filings deduplicated by source_id + external_id. Active launch signals reflect filing milestones. Several filings can refer to the same venue, and a filing alone does not establish an opening date. The 18-column CSV provides feed-level provenance. Each row includes a Source feed key linked through the coverage directory to an official portal, plus filing type, status and filing date where published.
+27 US jurisdictions (26 states + DC) and 88 official government feeds. Statewide feeds in 15 states, districtwide coverage in DC, and selected metros or counties in 11 states. 64 feeds refresh daily (48 Tier 1 intraday + 16 Tier 2A daily), and 24 feeds refresh on weekly or monthly cycles (11 Tier 2B weekly + 13 Tier 3 monthly/bulk). Counts represent government agency filings deduplicated by source_id + external_id. Active launch signals reflect filing milestones. Several filings can refer to the same venue, and a filing alone does not establish an opening date. The 18-column CSV provides feed-level provenance. Each row includes a Source feed key linked through the coverage directory to an official portal, plus filing type, status and filing date where published.
 
 ## Machine-Readable Discovery & Public Data Files
 
