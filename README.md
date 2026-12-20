@@ -9,6 +9,14 @@ Official Model Context Protocol (MCP) documentation and zero-dependency Node.js 
 
 Before importing a list, [compare owner, phone and seating coverage by market](https://getrestaurantleads.com/restaurant-database#field-coverage) and [download the masked sample CSV](https://getrestaurantleads.com/data/sample.csv). Each row represents a filing. An owner or permittee can be a company or manager, and a capacity value can represent a license tier. Check the [source directory](https://getrestaurantleads.com/coverage#sources) and [current plans](https://getrestaurantleads.com/#pricing) before quoting coverage or price.
 
+### Check a sales territory
+
+Use `get_state_coverage` for state totals and `get_national_openings_stats` for the filing mix. Check the relevant guide before estimating how many prospects you can contact.
+
+- Compare Wake County phone coverage with Charlotte and Durham build-out permits in [North Carolina restaurant leads](https://getrestaurantleads.com/states/north-carolina).
+- Check phone coverage and the limits of the pending category in [liquor license leads by state](https://getrestaurantleads.com/liquor-license-leads).
+- Review Caterer and Sunday filings in [new Missouri ATC liquor licenses](https://getrestaurantleads.com/states/missouri) before planning sales visits.
+
 ---
 
 ## Hosted Streamable HTTP (Recommended — Zero Install, $0)
